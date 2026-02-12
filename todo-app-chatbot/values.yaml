@@ -1,0 +1,254 @@
+# Default values for todo-app-chatbot.
+# This is a YAML-formatted file.
+# Declare variables to be passed into your templates.
+
+# Application configuration
+app:
+  name: todo-app-chatbot
+  environment: local
+  replicaCount: 1
+  imagePullSecrets: []
+
+# Backend configuration
+backend:
+  name: todo-backend
+  repository: todo-backend
+  tag: latest
+  pullPolicy: IfNotPresent
+  port: 8000
+
+  # Environment variables
+  env:
+    - name: DATABASE_URL
+      value: "postgresql://neondb_owner:npg_vzjdLI3Ehyc6@ep-cool-queen-ah6aj4gd.c-3.us-east-1.aws.neon.tech/neondb?sslmode=require"
+    - name: DATABASE_URL
+      value: "postgresql://neondb_owner:npg_vzjdLI3Ehyc6@ep-cool-queen-ah6aj4gd.c-3.us-east-1.aws.neon.tech/neondb?sslmode=require"
+
+  # Liveness and readiness probes for backend
+  livenessPath: /
+  readinessPath: /
+  healthPath: /health
+  livenessProbe:
+    httpGet:
+      path: /
+      port: http
+    initialDelaySeconds: 30
+    periodSeconds: 10
+  readinessProbe:
+    httpGet:
+      path: /
+      port: http
+    initialDelaySeconds: 5
+    periodSeconds: 5
+
+  # Resource limits for local development
+  resources:
+    limits:
+      cpu: 500m
+      memory: 512Mi
+    requests:
+      cpu: 250m
+      memory: 256Mi
+
+# Frontend configuration
+frontend:
+  name: todo-frontend
+  repository: todo-frontend
+  tag: latest
+  pullPolicy: IfNotPresent
+  port: 3000
+
+# Service configuration
+service:
+  type: ClusterIP
+  port: 80
+  targetPort: 8000
+
+  # Backend service configuration
+  backend:
+    name: todo-backend-service
+    type: ClusterIP
+    port: 8000
+    targetPort: 8000
+
+  # Frontend service configuration
+  frontend:
+    name: todo-frontend-service
+    type: ClusterIP
+    port: 3000
+    targetPort: 3000
+
+# Ingress configuration
+ingress:
+  enabled: false
+  className: ""
+  annotations: {}
+  hosts:
+    - host: localhost
+      paths:
+        - path: /
+          pathType: ImplementationSpecific
+  tls: []
+
+# Gateway API configuration (HTTPRoute)
+httpRoute:
+  enabled: false
+  annotations: {}
+  parentRefs:
+  - name: gateway
+    sectionName: http
+  hostnames:
+  - localhost
+  rules:
+  - matches:
+    - path:
+        type: PathPrefix
+        value: /
+
+# Autoscaling
+autoscaling:
+  enabled: false
+  minReplicas: 1
+  maxReplicas: 3
+  targetCPUUtilizationPercentage: 70
+
+# Probes
+livenessProbe:
+  httpGet:
+    path: /
+    port: http
+readinessProbe:
+  httpGet:
+    path: /
+    port: http
+
+# Node configuration
+nodeSelector: {}
+tolerations: []
+affinity: {}
+
+# Additional volumes and mounts
+volumes: []
+volumeMounts: []
+
+# Service account
+serviceAccount:
+  create: true
+  annotations: {}
+  name: ""
+
+# Pod configuration
+podAnnotations: {}
+podLabels: {}
+
+# Security contexts
+podSecurityContext: {}
+securityContext: {}
+
+# Environment-specific settings
+env:
+  - name: ENVIRONMENT
+    value: "local"
+  - name: DEBUG
+    value: "true"
+
+# Database configuration (for local development)
+database:
+  type: postgresql
+  host: localhost
+  port: 5432
+  name: todo_db
+  user: todo_user
+  password: todo_password
+  sslmode: require
+
+# Application settings
+appSettings:
+  corsOrigins: ["*"]
+  logLevel: "INFO"
+  maxConnections: 10
+  timeout: 30s
+
+# Monitoring settings
+monitoring:
+  enabled: false
+  prometheus: false
+  grafana: false
+  jaeger: false
+
+# Logging settings
+logging:
+  level: "info"
+  format: "json"
+  retention: "7d"
+
+# Backup settings
+backup:
+  enabled: false
+  schedule: "0 2 * * *"
+  retention: "30d"
+
+# Security settings
+security:
+  enabled: true
+  ssl: true
+  cors: true
+  rateLimit: false
+
+# Development settings
+development:
+  enabled: true
+  hotReload: true
+  debug: true
+  testMode: false
+
+# Production settings
+production:
+  enabled: false
+  replicas: 3
+  resources:
+    limits:
+      cpu: "2"
+      memory: "2Gi"
+    requests:
+      cpu: "500m"
+      memory: "1Gi"
+
+# Minikube specific settings
+minikube:
+  enabled: true
+  ingress: false
+  registry: false
+  storageClass: "standard"
+  serviceType: "NodePort"
+
+# Testing settings
+testing:
+  enabled: false
+  coverage: false
+  integration: false
+  unit: false
+
+# CI/CD settings
+cicd:
+  enabled: false
+  autoDeploy: false
+  rollback: false
+  canary: false
+
+# Custom settings
+custom:
+  enabled: false
+  settings: {}
+
+# External dependencies
+external:
+  enabled: false
+  dependencies: []
+  services: []
+
+# Internal dependencies
+internal:
+  enabled: false
+  dependencies: []
+  services: []
